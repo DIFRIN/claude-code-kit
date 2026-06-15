@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# =============================================================================
+# prepare-commit-msg
+#
+# 1. Empty message (editor opening):
+#    Injects a Conventional Commit template so the user sees the format.
+#    Appends "Refs: ISSUE-XXX" when an Issue is IN PROGRESS or IN REVIEW.
+#
+# 2. Message already provided (-m / agent commit):
+#    Leaves content untouched.
+#    Appends "Refs: ISSUE-XXX" to the footer if the Issue is not already cited.
+# =============================================================================
+
+COMMIT_MSG_FILE="$1"
+COMMIT_SOURCE="$2"   # empty | message | template | merge | squash | commit
+
+# Skip merge, squash, amend — don't touch those
+[[ "$COMMIT_SOURCE" == "merge"  ]] && exit 0
+[[ "$COMMIT_SOURCE" == "squash" ]] && exit 0
+[[ "$COMMIT_SOURCE" == "commit" ]] && exit 0
+
+GIT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"
+PROGRESS_FILE="$GIT_ROOT/progress.md"
+
+# Find active Issue (IN PROGRESS or IN REVIEW)
+ACTIVE_ISSUE=""
+if [[ -f "$PROGRESS_FILE" ]]; then
+  ACTIVE_ISSUE=$(grep -E "IN PROGRESS|IN REVIEW" "$PROGRESS_FILE" \
+    | grep -oE "ISSUE-[0-9]+" | head -1 || true)
+fi
+
+CURRENT_MSG=$(cat "$COMMIT_MSG_FILE")
+
+# Strip comment lines to detect whether real content was provided
+REAL_CONTENT=$(printf '%s\n' "$CURRENT_MSG" | grep -v '^#' | grep -v '^[[:space:]]*$' || true)
+
+if [[ -z "$REAL_CONTENT" ]]; then
+  # ── Empty message — inject CC template ────────────────────────────────────
+  REFS_LINE=""
+  [[ -n "$ACTIVE_ISSUE" ]] && REFS_LINE="Refs: $ACTIVE_ISSUE"
+
+  {
+    printf '# type(scope): short description  [imperative, ≤72 chars, no period]\n'
+    printf '# │    │        └ what changed\n'
+    printf '# │    └ optional: module, component, filename\n'
+    printf '# └ feat · fix · docs · refactor · perf · test · style · build · ci · chore · revert\n'
+    printf '#   Breaking change: add ! →  feat!:  or  feat(scope)!:\n'
+    printf '#\n'
+    printf '# Body (optional) — explain WHY, wrap at 72 chars\n'
+    printf '#\n'
+    printf '# Footer (optional)\n'
+    [[ -n "$REFS_LINE" ]] && printf '%s\n' "$REFS_LINE"
+    printf '# BREAKING CHANGE: description\n'
+    printf '#\n'
+    printf '%s\n' "$CURRENT_MSG"
+  } > "$COMMIT_MSG_FILE"
+
+else
+  # ── Message provided — append Refs footer if Issue is active and not cited ─
+  if [[ -n "$ACTIVE_ISSUE" ]] && ! grep -qE "(Refs|refs):.*$ACTIVE_ISSUE|$ACTIVE_ISSUE" "$COMMIT_MSG_FILE"; then
+    printf '\nRefs: %s\n' "$ACTIVE_ISSUE" >> "$COMMIT_MSG_FILE"
+  fi
+fi

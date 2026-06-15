@@ -1,0 +1,11 @@
+.env
+.claude/settings.local.json
+*.jar
+target/
+build/
+dist/
+node_modules/
+__pycache__/
+*.pyc
+plugins/
+reports/
