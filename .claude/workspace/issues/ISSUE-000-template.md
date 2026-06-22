@@ -1,8 +1,7 @@
 # ISSUE-XXX — Short descriptive title
 
-**Titre** : [kebab-case title — used for Conventional Commit]
 **PDR** : PDR-XXX
-**Module** : `[module]`
+**Module** : `[module-name]`
 **Status** : WAITING
 **Priority** : P0 | P1 | P2
 **Blocked by** : —
@@ -41,6 +40,6 @@ src/test/[path]/
 
 - [ ] build + test → 0 errors, 0 warnings
 - [ ] [Business criterion]
-- [ ] progress.md: ISSUE-XXX → IN REVIEW
-- [ ] interfaces-registry.md updated
-- [ ] session-state.md updated
+- [ ] bash .claude/scripts/issue-finish.sh → ISSUE-XXX IN_REVIEW
+- [ ] .claude/workspace/interfaces-registry.md updated
+- [ ] .claude/workspace/session-state.md updated

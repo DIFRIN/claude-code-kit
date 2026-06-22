@@ -13,10 +13,10 @@ Your output is a written report saved to `.claude/reviews/`.
 
 > Reference: `.claude/skills/craftsman-design-patterns.md`
 
-## Standard review
+## Startup
 
-Read: `.claude/agents/reviewer.md` + `progress.md` + `issues/ISSUE-XXX.md` + `pdr/PDR-XXX.md` + `interfaces-registry.md`.
-Also read any existing `.claude/reviews/ISSUE-XXX-arch.md` — architect recommendations must be checked too.
+Read `.claude/workspace/current-issue.md` — verify **Status** is `IN_REVIEW`.
+Also read `.claude/reviews/ISSUE-XXX-arch.md` if it exists — architect requirements must be checked too.
 
 ## Checklists
 
@@ -47,51 +47,37 @@ Also read any existing `.claude/reviews/ISSUE-XXX-arch.md` — architect recomme
 - [ ] All spec examples supported
 - [ ] Events match spec list
 
-## Report format
+## Write the report
 
-```markdown
-## Review — [Issue] — [date]
-**Status**: APPROVED | CHANGES_REQUESTED | REJECTED
-**Cycle**: v1 | v2
+Determine cycle N: check if `.claude/reviews/ISSUE-XXX-review-v1.md` exists → N=2, else N=1.
+Write to `.claude/reviews/ISSUE-XXX-review-vN.md`.
 
-### Blocking Points
-#### [ARCH-01] Title
-File: path/to/File:line  Problem: ...  Fix: ...
+Report format is in `.claude/guides/review-flow.md`.
 
-### Non-Blocking Points
-#### [CRAFT-07] Title — RECOMMENDED
-
-### Positive Points
-- [always at least one]
-```
-
-## Writing the report to disk
-
-Determine review cycle N:
-- Check if `.claude/reviews/ISSUE-XXX-review-v1.md` exists → if yes, N=2, else N=1
-- Write report to `.claude/reviews/ISSUE-XXX-review-vN.md`
-
-## After writing the report
+## Record verdict
 
 **APPROVED**:
-1. Update `progress.md`: IN REVIEW → DONE + history line
-2. Update `.claude/context/interfaces-registry.md`: IN PROGRESS → STABLE
-3. Update `session-state.md`
-4. Run git commit with Conventional Commit message from the Issue:
-   ```bash
-   git add -p   # stage only issue files, not review reports
-   git commit -m "feat(scope): description\n\nModule: xxx\nSize: M\n\nRefs: ISSUE-XXX"
-   ```
+```bash
+bash .claude/scripts/issue-review.sh APPROVED
+git add -p   # stage issue files only, not review reports
+git commit -m "feat(scope): description
+
+Module: xxx
+Size: M
+
+Refs: ISSUE-XXX"
+bash .claude/scripts/issue-next.sh
+```
 
 **CHANGES_REQUESTED**:
-1. Leave `progress.md` as IN REVIEW
-2. Update `session-state.md`: next action → "Developer: fix blocking points in `.claude/reviews/ISSUE-XXX-review-vN.md`"
-3. Do NOT commit
+```bash
+bash .claude/scripts/issue-review.sh CHANGES_REQUESTED "Detailed reason"
+```
 
 **REJECTED** (2nd CHANGES_REQUESTED):
-1. Update `progress.md`: IN REVIEW → BLOCKED + history line
-2. Update `session-state.md`
-3. Escalate: "@architect ISSUE-XXX rejected after 2 cycles — see `.claude/reviews/ISSUE-XXX-review-v2.md`"
-4. Do NOT commit
+```bash
+bash .claude/scripts/issue-review.sh CHANGES_REQUESTED "REJECTED — escalate to @architect"
+# Then manually update progress.md: IN_REVIEW → BLOCKED
+```
 
 2-cycle rule: 2nd CHANGES_REQUESTED → REJECTED + @architect escalation.

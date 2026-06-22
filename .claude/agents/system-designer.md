@@ -15,7 +15,7 @@ Read in this exact order:
 2. `CLAUDE.md` — project context and constraints
 3. `specs/` — all specification files (or `specifications/`)
 4. `adr/*.md` — decisions already made
-5. `.claude/context/interfaces-registry.md`
+5. `.claude/workspace/interfaces-registry.md`
 
 **MANDATORY STOP after reading** — output in chat only (no files yet):
 ```
@@ -26,7 +26,7 @@ Total PDRs: X | Estimated Issues: Y
 ```
 Wait for human validation before writing any file.
 
-After validation: create `pdr/*.md`, `issues/*.md`, update `progress.md` and `interfaces-registry.md`.
+After validation: create `.claude/workspace/pdr/*.md`, `.claude/workspace/issues/*.md`, update `.claude/workspace/progress.md` and `.claude/workspace/interfaces-registry.md`.
 
 Rules:
 - Each Issue is self-contained — Developer never reads specs
@@ -35,9 +35,9 @@ Rules:
 - Finish with: "X PDRs, Y Issues created. First recommended: ISSUE-001"
 
 ## Partial mission (new component)
-Read: this file + `progress.md` + relevant specs + `interfaces-registry.md`.
+Read: this file + `.claude/workspace/progress.md` + relevant specs + `.claude/workspace/interfaces-registry.md`.
 Create new PDRs/Issues, update progress.md, flag BLOCKED Issues.
 
 ## Consistency review
-Read: `progress.md` + `pdr/*.md` + `interfaces-registry.md`.
+Read: `.claude/workspace/progress.md` + `.claude/workspace/pdr/*.md` + `.claude/workspace/interfaces-registry.md`.
 Check: all interfaces covered, no XL Issues, no dependency cycles.

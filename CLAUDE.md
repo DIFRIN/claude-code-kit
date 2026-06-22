@@ -1,7 +1,7 @@
 # CLAUDE.md — [PROJECT_NAME]
 
-> Fill this file after running the project init prompt.
-> This is the entry point read by every agent at session start.
+> This file is the entry point read by every agent at session start.
+> Fill after running the project init prompt (`prompts/01-project-specification.md`).
 
 ---
 
@@ -10,7 +10,7 @@
 **Name** : [PROJECT_NAME]
 **Goal** : [One sentence describing what this project builds]
 **Stack** : [Tech stack — language, framework, DB, etc.]
-**Status** : See `progress.md` and `session-state.md`
+**Status** : See `.claude/workspace/progress.md` and `.claude/workspace/session-state.md`
 
 ---
 
@@ -19,28 +19,30 @@
 Every agent reads these files first, in this order:
 
 ```
-1. session-state.md          ← exact state from last session
-2. CLAUDE.md                 ← this file
-3. progress.md               ← find / confirm active issue
-4. .claude/agents/<role>.md  ← role-specific behaviour
+1. .claude/workspace/current-issue.md    ← active issue (single file — DO read this)
+2. CLAUDE.md                             ← this file (rules)
+3. .claude/workspace/progress.md         ← confirm issue status if needed
+4. .claude/agents/<role>.md              ← role-specific behaviour
 ```
 
-Do not read other files unless listed in session-state.md.
+Do not read other files unless explicitly needed by the active issue.
 
 ---
 
 ## Agents
 
-| Agent | File | LLM | When |
+| Agent | File | Model | When |
 |---|---|---|---|
-| System Designer | `.claude/agents/system-designer.md` | Anthropic | Once — reads specs, creates PDRs + Issues |
-| Architect | `.claude/agents/architect.md` | Anthropic | Escalations, ADRs, phase validation |
-| Developer | `.claude/agents/developer.md` | DeepSeek | Implements Issues from progress.md |
-| Reviewer | `.claude/agents/reviewer.md` | DeepSeek | After every Issue → IN REVIEW |
-| Tester | `.claude/agents/tester.md` | DeepSeek | Integration + E2E tests after APPROVED |
+| System Designer | `.claude/agents/system-designer.md` | Opus | Once — reads specs, creates PDRs + Issues |
+| Architect | `.claude/agents/architect.md` | Opus | Escalations, ADRs, phase validation |
+| Developer | `.claude/agents/developer.md` | inherit | Implements Issues from current-issue.md |
+| Reviewer | `.claude/agents/reviewer.md` | inherit | After every Issue → IN_REVIEW |
+| Tester | `.claude/agents/tester.md` | inherit | Integration + E2E tests after APPROVED |
 
+LLM routing details: `.claude/agents/llm-routing.md`
 Slash commands: `/next` `/done` `/review` `/commit-done`
-Full workflow: `.claude/guides/workflow.md`
+Full workflow: `.claude/guides/agent-orchestration.md`
+Exact commands: `.claude/guides/workflow-commands.md`
 
 ---
 
@@ -74,3 +76,29 @@ Full workflow: `.claude/guides/workflow.md`
 
 - [e.g. framework annotation in domain package]
 - [e.g. direct call between modules]
+
+---
+
+## Routing Table — Files to Load by Topic
+
+> Load ONLY the files relevant to the current task.
+
+| Topic | File |
+|---|---|
+| Active issue (always) | `.claude/workspace/current-issue.md` |
+| All issue statuses | `.claude/workspace/progress.md` |
+| Session history | `.claude/workspace/session-state.md` |
+| Implemented interfaces | `.claude/workspace/interfaces-registry.md` |
+| Past decisions | `.claude/workspace/decisions-log.md` |
+| Known bugs / debt | `.claude/workspace/known-issues.md` |
+| Pending recommendations | `.claude/workspace/recommendations-tracking.md` |
+| ADR (architectural decisions) | `.claude/adr/*.md` |
+| Architecture patterns | `.claude/skills/architecture-design-patterns.md` |
+| Code craft patterns | `.claude/skills/craftsman-design-patterns.md` |
+| Token budget rules | `.claude/skills/token-budget.md` |
+| Review file format | `.claude/guides/review-flow.md` |
+| Agent coordination | `.claude/guides/agent-orchestration.md` |
+| Exact CLI commands | `.claude/guides/workflow-commands.md` |
+| New project kickoff | `.claude/guides/how-to-start.md` |
+| Recovery prompt | `.claude/prompts/session-bootstrap.md` |
+| LLM model selection | `.claude/agents/llm-routing.md` |

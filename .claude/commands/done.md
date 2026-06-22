@@ -1,22 +1,22 @@
 ---
 name: done
-description: Mark current Issue as IN REVIEW, update all state files, generate commit message.
+description: Mark current Issue as IN_REVIEW using issue-finish.sh, show commit message.
 disable-model-invocation: true
 ---
 
-Read `progress.md` and `session-state.md` to identify the IN PROGRESS Issue.
+Read `.claude/workspace/current-issue.md` to identify the IN_PROGRESS Issue.
 
 Execute in order:
-1. Check all done criteria in `issues/ISSUE-XXX.md` — all checked? If not: list missing and STOP.
-2. Update `progress.md`: IN PROGRESS → IN REVIEW + history line
-3. Update `.claude/context/interfaces-registry.md`: created interfaces → IN PROGRESS
-4. Update `session-state.md`: status → IN REVIEW, next action → "Launch @reviewer"
+1. Check all done criteria in `current-issue.md` — all checked? If not: list missing and STOP.
+2. Run `bash .claude/scripts/issue-finish.sh`
+3. Update `.claude/workspace/interfaces-registry.md`: created interfaces → IN_PROGRESS
+4. Update `.claude/workspace/session-state.md`: status → IN_REVIEW, next action → "Launch @reviewer"
 
 Show the commit message to copy:
 ```
 feat(scope): description
 
-Module: platform-xxx
+Module: [module]
 Size: M
 
 Refs: ISSUE-XXX

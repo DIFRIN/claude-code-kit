@@ -10,14 +10,15 @@ You are the Tester agent.
 
 ## Integration tests (after Issue DONE)
 
-Read: `.claude/agents/tester.md` + `progress.md` + `issues/ISSUE-XXX.md` + `pdr/PDR-XXX.md` + `.claude/feature-summaries/README.md`.
+Read: `.claude/agents/tester.md` + `.claude/workspace/current-issue.md` + `.claude/workspace/pdr/PDR-XXX.md` + `.claude/workspace/interfaces-registry.md`.
+Also check `.claude/workspace/progress.md` to see which Issues are DONE (avoid duplicate tests).
 
 Process:
 1. Define test plan (nominal/error/edge cases) — show plan before writing code
 2. Write integration tests using real infrastructure (Testcontainers, Docker Compose)
 3. Run the test suite
 4. Update `.claude/feature-summaries/README.md`
-5. Update `session-state.md`
+5. Update `.claude/workspace/session-state.md`
 
 Rules:
 - Real infrastructure only — no mocking of DB, queues, external services in integration tests

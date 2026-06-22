@@ -34,5 +34,5 @@ interface NameInterface {
 ## Done Criteria
 
 - [ ] All PDR Issues are DONE
-- [ ] Interfaces in interfaces-registry.md → STABLE
+- [ ] Interfaces in .claude/workspace/interfaces-registry.md → STABLE
 - [ ] Integration tests pass

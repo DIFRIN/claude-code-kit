@@ -4,18 +4,19 @@ description: Show the current active Issue or next available one. Recommended ag
 disable-model-invocation: true
 ---
 
-Read `session-state.md` and `progress.md` then reply in under 10 lines:
+Run `bash .claude/scripts/progress-status.sh` then read `.claude/workspace/current-issue.md`.
+Reply in under 10 lines:
 
 ```
 ACTIVE ISSUE  : [ISSUE-XXX — title] | None
-STATUS        : [IN PROGRESS / IN REVIEW / —]
-NEXT ACTION   : [exact next action from session-state.md]
+STATUS        : [IN_PROGRESS / IN_REVIEW / CHANGES_REQUESTED / —]
+NEXT ACTION   : [exact next step — e.g. "run issue-start.sh" or "activate @reviewer"]
 
 NEXT WAITING (if no active):
-  ISSUE-XXX [P0] [M] — title — blocked by: nothing
-  ISSUE-YYY [P1] [L] — title — blocked by: ISSUE-XXX ⛔
+  ISSUE-XXX — title — blocked by: nothing
+  ISSUE-YYY — title — blocked by: ISSUE-XXX ⛔
 
 RECOMMENDED AGENT: Developer | Reviewer | Tester | Architect | System Designer
 ```
 
-Do not start any work. Load only these two files. Wait for instruction.
+Do not start any work. Load only these two sources. Wait for instruction.
