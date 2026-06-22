@@ -49,6 +49,11 @@ Drop it in, run the init prompt, and start building with 5 specialized AI agents
 │   └── review-flow.md                Review cycle detail: formats, 2-cycle rule
 │
 ├── prompts/
+│   ├── 01-project-specification.md   Define project → specs + ADRs + CLAUDE.md
+│   ├── 02-system-designer.md         Generate PDRs + Issues
+│   ├── 03-architect-grill.md         Stress-test architecture before dev
+│   ├── 04-developer-session.md       Developer session activation
+│   ├── 05-review-session.md          Review session activation
 │   └── session-bootstrap.md          Universal recovery prompt (lost context)
 │
 ├── reviews/                          ISSUE-XXX-review-vN.md · ISSUE-XXX-arch.md (runtime)
@@ -65,7 +70,6 @@ Drop it in, run the init prompt, and start building with 5 specialized AI agents
 
 CLAUDE.md                             Project root entry point (fill in after init)
 .env.example                          API keys template
-prompts/                              Step-by-step prompts for each phase
 ```
 
 ---
@@ -105,9 +109,9 @@ cp .claude/settings.local.json.tpl .claude/settings.local.json
 ### 5. Bootstrap the project (Phase 0)
 
 ```
-prompts/01-project-specification.md   Define project → specs + ADRs + CLAUDE.md
-prompts/02-system-designer.md         Generate PDRs + Issues
-prompts/03-architect-grill.md         (Optional) Stress-test architecture before dev
+.claude/prompts/01-project-specification.md   Define project → specs + ADRs + CLAUDE.md
+.claude/prompts/02-system-designer.md         Generate PDRs + Issues
+.claude/prompts/03-architect-grill.md         (Optional) Stress-test architecture before dev
 ```
 
 ### 6. Start building

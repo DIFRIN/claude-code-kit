@@ -93,7 +93,7 @@ cp .claude/settings.local.json.tpl .claude/settings.local.json
 
 ```bash
 # Step 1 — define the project
-# Paste prompts/01-project-specification.md with your project description
+# Paste .claude/prompts/01-project-specification.md with your project description
 
 # Step 2 — generate PDRs and Issues
 python3 .claude/scripts/agent.py system-designer
@@ -156,14 +156,16 @@ The scripts manage all state transitions — agents call them directly:
 
 | Script | Transition | Called by |
 |---|---|---|
-| `issue-start.sh [ISSUE-XXX]` | WAITING → IN_PROGRESS, creates `current-issue.md` | Developer |
+| `issue-start.sh [--dry-run] [ISSUE-XXX]` | WAITING → IN_PROGRESS; CHANGES_REQUESTED → IN_PROGRESS (resume) | Developer |
 | `issue-finish.sh` | IN_PROGRESS → IN_REVIEW | Developer |
 | `issue-review.sh APPROVED` | IN_REVIEW → APPROVED | Reviewer |
 | `issue-review.sh CHANGES_REQUESTED "reason"` | IN_REVIEW → CHANGES_REQUESTED, appends feedback | Reviewer |
 | `issue-next.sh` | APPROVED → DONE, archives issue, starts next | Reviewer |
 | `issue-block.sh "reason"` | any → BLOCKED | Developer |
+| `issue-unblock.sh [--resume] [ISSUE-XXX]` | BLOCKED → WAITING or IN_PROGRESS | Developer / Architect |
 | `progress-status.sh` | Prints one-line count per status | Human / CI |
-| `dev-loop.sh` | Runs Developer ↔ Reviewer in a loop | Human |
+| `dev-loop.sh [--max N] [--dry-run]` | Runs Developer ↔ Reviewer loop (auto-handles CHANGES_REQUESTED rounds) | Human |
+| `reformat-progress.sh` | Migrates progress.md to canonical 5-column format | Human (migration) |
 
 ---
 
@@ -202,16 +204,21 @@ The scripts manage all state transitions — agents call them directly:
 │   └── pdr/                  PDR-XXX.md (created by system-designer)
 │
 ├── scripts/
-│   ├── issue-start.sh        WAITING → IN_PROGRESS
+│   ├── issue-start.sh        WAITING → IN_PROGRESS (also handles CHANGES_REQUESTED resume)
 │   ├── issue-finish.sh       IN_PROGRESS → IN_REVIEW
 │   ├── issue-review.sh       APPROVED | CHANGES_REQUESTED
 │   ├── issue-next.sh         APPROVED → DONE + start next
 │   ├── issue-block.sh        any → BLOCKED
+│   ├── issue-unblock.sh      BLOCKED → WAITING or IN_PROGRESS
 │   ├── progress-status.sh    one-line status (zero AI tokens)
-│   ├── dev-loop.sh           automated Developer ↔ Reviewer loop
+│   ├── dev-loop.sh           automated Developer ↔ Reviewer loop (with fix-round cycle)
+│   ├── reformat-progress.sh  migrate progress.md to canonical format
 │   ├── agent.py              LLM router (Anthropic ↔ DeepSeek per agent)
 │   ├── agent.sh              same, bash version
-│   └── setup-hooks.sh        install git hooks
+│   ├── setup-hooks.sh        install git hooks
+│   ├── git-hooks/
+│   │   └── prepare-commit-msg    auto-prefix commits with [ISSUE-XXX]
+│   └── README.md             script reference
 │
 ├── commands/                 /next · /done · /review · /commit-done
 ├── guides/
@@ -221,7 +228,12 @@ The scripts manage all state transitions — agents call them directly:
 │   └── review-flow.md           review file formats, 2-cycle rule, commit behavior
 │
 ├── prompts/
-│   └── session-bootstrap.md  universal recovery prompt (lost context)
+│   ├── 01-project-specification.md   define project → specs + ADRs + CLAUDE.md
+│   ├── 02-system-designer.md         generate PDRs + Issues
+│   ├── 03-architect-grill.md         stress-test architecture before dev
+│   ├── 04-developer-session.md       developer session activation
+│   ├── 05-review-session.md          review session activation
+│   └── session-bootstrap.md          universal recovery prompt (lost context)
 │
 ├── reviews/                  ISSUE-XXX-review-vN.md · ISSUE-XXX-arch.md (runtime)
 ├── skills/
@@ -229,13 +241,11 @@ The scripts manage all state transitions — agents call them directly:
 │   ├── architecture-design-patterns.md
 │   └── token-budget.md       per-role context loading rules
 │
-├── hooks/                    prepare-commit-msg (prefixes with [ISSUE-XXX])
 ├── settings.json             shared team settings
 └── settings.local.json.tpl   personal permissions (gitignored)
 
-CLAUDE.md          project entry point — fill after prompt 01
+CLAUDE.md          project entry point — fill after init prompt
 .env.example       API keys template
-prompts/           01 spec · 02 system-designer · 03 architect · 04 dev · 05 review
 ```
 
 ---

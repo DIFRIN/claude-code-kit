@@ -31,9 +31,10 @@ fi
 sed -i "s/| ${ISSUE_ID} | .* | APPROVED |/| ${ISSUE_ID} | ${TITLE} | DONE |/" "$PROGRESS"
 echo "| $(date -I) | ${ISSUE_ID} | APPROVED → DONE | issue-next.sh |" >> "$PROGRESS"
 
-# ── Archive ───────────────────────────────────────────────────────────────────
+# ── Archive then remove so issue-start.sh sees no stale current-issue.md ──────
 cp "$CURRENT" "${ARCHIVE_DIR}${ISSUE_ID}-completed.md"
 echo "📦 Archived: ${ARCHIVE_DIR}${ISSUE_ID}-completed.md"
+rm "$CURRENT"
 
 # ── Start next ────────────────────────────────────────────────────────────────
 exec "$(dirname "${BASH_SOURCE[0]}")/issue-start.sh"

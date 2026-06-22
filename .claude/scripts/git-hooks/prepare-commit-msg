@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# =============================================================================
+# prepare-commit-msg — Auto-prefix commit message with the active Issue ID.
+#
+# Install (once):
+#   bash .claude/scripts/setup-hooks.sh
+# =============================================================================
+
+COMMIT_MSG_FILE="$1"
+COMMIT_SOURCE="$2"  # message | template | merge | squash | commit
+
+# Don't modify merge commits or squash commits
+if [[ "$COMMIT_SOURCE" == "merge" ]] || [[ "$COMMIT_SOURCE" == "squash" ]]; then
+  exit 0
+fi
+
+GIT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"
+PROGRESS_FILE="$GIT_ROOT/.claude/workspace/progress.md"
+
+if [[ ! -f "$PROGRESS_FILE" ]]; then
+  exit 0
+fi
+
+# Extract the active IN_PROGRESS Issue
+ACTIVE_ISSUE=$(grep -P "^\| ISSUE-\d+ \| .* \| IN_PROGRESS \|" "$PROGRESS_FILE" \
+  | grep -oP '^\| \KISSUE-\d+' | head -1 2>/dev/null || true)
+
+if [[ -z "$ACTIVE_ISSUE" ]]; then
+  exit 0
+fi
+
+# Read current message
+CURRENT_MSG=$(cat "$COMMIT_MSG_FILE")
+
+# Don't duplicate if already contains an Issue reference
+if echo "$CURRENT_MSG" | grep -q "ISSUE-[0-9]"; then
+  exit 0
+fi
+
+# Prefix the commit message with the active Issue
+echo "[$ACTIVE_ISSUE] $CURRENT_MSG" > "$COMMIT_MSG_FILE"

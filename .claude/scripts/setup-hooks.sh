@@ -8,7 +8,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GIT_ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel)"
-HOOKS_SRC="$(dirname "$SCRIPT_DIR")/hooks"
+HOOKS_SRC="$SCRIPT_DIR/git-hooks"
 HOOKS_DST="$GIT_ROOT/.git/hooks"
 
 echo "Installing git hooks from $HOOKS_SRC → $HOOKS_DST"

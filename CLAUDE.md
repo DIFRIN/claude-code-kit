@@ -1,7 +1,7 @@
 # CLAUDE.md — [PROJECT_NAME]
 
 > This file is the entry point read by every agent at session start.
-> Fill after running the project init prompt (`prompts/01-project-specification.md`).
+> Fill after running the project init prompt (`.claude/prompts/01-project-specification.md`).
 
 ---
 
